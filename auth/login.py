@@ -47,12 +47,24 @@ def request_code() -> None:
     email, password = _get_credentials()
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        page = browser.new_page(user_agent=USER_AGENT)
+        context = browser.new_context(user_agent=USER_AGENT)
+        page = context.new_page()
         page.goto(LOGIN_URL, wait_until="networkidle")
         page.fill('input[name="username"]', email)
         page.fill('input[name="password"]', password)
         page.click(".submit-btn")
-        page.wait_for_selector("input.captcha-email", timeout=10000)
+        try:
+            page.wait_for_selector("input.captcha-email", timeout=10000)
+        except Exception:
+            # El sitio a veces no pide OTP y loguea directo.
+            page.wait_for_load_state("networkidle")
+            if "token" in [c["name"] for c in context.cookies()]:
+                STORAGE_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+                context.storage_state(path=str(STORAGE_STATE_PATH))
+                browser.close()
+                print(f"Login OK sin código. Sesión guardada en {STORAGE_STATE_PATH}")
+                return
+            raise
         page.click("text=Send")
         page.wait_for_timeout(2000)
         browser.close()
