@@ -121,6 +121,14 @@ Todo el estado de una búsqueda vive en `data/<slug-producto>/`:
    tipo de fotos en ningún candidato, decilo explícitamente en vez de
    asumir que no existen para ese producto.
 
+5. **Preferencia fija del usuario: publicaciones cuya PRIMERA foto sea
+   de almacén / foto real** (producto en mano, en depósito, sobre mesa),
+   antes que fotos de catálogo o renders. La miniatura del listado
+   (`thumbnail` en el JSON) es la primera foto de la galería: armá una
+   grilla de miniaturas y descartá o bajá en el ranking las que arrancan
+   con render/catálogo. Recién después mirá la galería completa para
+   confirmar color/variante.
+
 ## Pasos
 
 1. Si el usuario no dio una imagen propia, invocá el subagente
