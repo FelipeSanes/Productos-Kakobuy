@@ -124,7 +124,11 @@ def _collect_tabs(page: Page, context, origen: str, tabs: list[str], must, open_
     prev_first = _first_title(page) if page.locator(RESULT_CARD).count() else None
     for tab in tabs:
         if tab != "top":
-            page.locator(".ant-tabs-tab", has_text=TABS[tab]).first.click()
+            try:
+                page.locator(".ant-tabs-tab", has_text=TABS[tab]).first.click(timeout=8000)
+            except Exception:
+                print(f"  [{origen}] pestaña {tab}: no disponible, la salteo")
+                continue
             if not _wait_cards(page, prev_first):
                 print(f"  [{origen}] pestaña {tab}: 0 resultados")
                 continue
