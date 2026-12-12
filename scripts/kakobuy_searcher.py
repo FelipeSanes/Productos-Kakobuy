@@ -157,6 +157,8 @@ def _collect_tabs(page: Page, context, origen: str, tabs: list[str], must, open_
 
 def search_by_text(page: Page, context, query: str, tabs, must, open_urls) -> list[dict]:
     page.goto(SHOP_URL + quote(query), wait_until="domcontentloaded")
+    if "/login" in page.url:
+        raise SystemExit("Sesión vencida: corré 'python auth/login.py request' de nuevo.")
     if not _wait_cards(page) and "top" in tabs:
         print(f"  [{query!r}] pestaña top: 0 resultados tras {CARD_WAIT_S}s")
         tabs = [t for t in tabs if t != "top"]
