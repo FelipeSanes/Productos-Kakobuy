@@ -66,6 +66,8 @@ def extract(url: str) -> dict:
         browser = p.chromium.launch(headless=True)
         context = browser.new_context(storage_state=str(STORAGE_STATE_PATH), user_agent=USER_AGENT)
         page = context.new_page()
+        # item2.kakobuy.com no comparte la sesión de kakobuy.com
+        url = url.replace("://item2.kakobuy.com/", "://kakobuy.com/")
         page.goto(url, wait_until="networkidle", timeout=30000)
         try:
             page.wait_for_selector(TITLE_SELECTOR, timeout=12000)
