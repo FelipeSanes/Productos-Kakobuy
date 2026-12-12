@@ -14,8 +14,11 @@ precio_cny, precio_usd, ventas_listado, url_original (1688/Taobao/Weidian).
 
 Limitaciones reales del sitio (confirmadas por inspección manual, ver
 docs/guia-agente-kakobuy.md):
-- Kakobuy NO muestra fotos de QC (quality control) de compradores reales
-  en su propia página de producto, ni un rating de estrellas del vendedor.
+- Kakobuy SÍ muestra fotos QC de su depósito ("Reference Photos", fondo
+  verde con regla) de compras anteriores de ese mismo producto, debajo de
+  los botones de compra (`.qc-picture img`). Son la mejor señal de
+  calidad real: priorizar publicaciones que las tengan. No hay rating de
+  estrellas del vendedor.
 - El contador "Sales" de la página de detalle del producto es FALSO: el
   mismo producto mostró 15, 212, 293, 874 y 903 ventas en cargas
   consecutivas de la misma página (segundos entre cada una) — es un
@@ -50,6 +53,7 @@ TITLE_SELECTOR = ".item-title"
 PRICE_SELECTOR = ".sku-price"
 GALLERY_SELECTOR = ".item-imgs-box .item-img img"
 ORIGINAL_URL_SELECTOR = ".seller-url"
+QC_SELECTOR = ".qc-picture img"
 
 PRICE_RE = re.compile(r"CNY\D*([\d.,]+).*?\$\D*([\d.,]+)", re.S)
 
@@ -81,6 +85,10 @@ def extract(url: str) -> dict:
         titulo = page.locator(TITLE_SELECTOR).inner_text()
         precio_texto = page.locator(PRICE_SELECTOR).inner_text()
         fotos = [el.get_attribute("src") for el in page.locator(GALLERY_SELECTOR).all()]
+        fotos_qc = [
+            (el.get_attribute("src") or "").split("?")[0]
+            for el in page.locator(QC_SELECTOR).all()
+        ]
         url_original = (
             page.locator(ORIGINAL_URL_SELECTOR).get_attribute("href")
             if page.locator(ORIGINAL_URL_SELECTOR).count()
@@ -99,7 +107,7 @@ def extract(url: str) -> dict:
         "precio_cny": float(precio_match.group(1)) if precio_match else None,
         "precio_usd": float(precio_match.group(2)) if precio_match else None,
         "url_original": url_original,
-        "fotos_qc": [],  # no disponible en Kakobuy, ver docstring
+        "fotos_qc": [f for f in fotos_qc if f],
         "descripcion": None,  # descripción es una imagen, no texto, ver docstring
         # El conteo de ventas confiable viene del listado de búsqueda
         # (kakobuy_searcher.py), no de esta página — ver docstring.

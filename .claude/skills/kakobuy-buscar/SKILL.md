@@ -121,6 +121,13 @@ Todo el estado de una búsqueda vive en `data/<slug-producto>/`:
    tipo de fotos en ningún candidato, decilo explícitamente en vez de
    asumir que no existen para ese producto.
 
+5a. **Lo que más pesa: "Reference Photos" de Kakobuy** (fotos QC de su
+   depósito, fondo verde con regla, de compras anteriores de ese mismo
+   producto). `kakobuy_product_extract.py` las devuelve en `fotos_qc`;
+   `data/catalogo-relojes/qcscan.py` (local, no versionado) recorre un
+   listado y cuenta cuántas tiene cada publicación. Rankeá primero las
+   que tienen QC y mostráselas al usuario.
+
 5. **Preferencia fija del usuario: publicaciones cuya PRIMERA foto sea
    de almacén / foto real** (producto en mano, en depósito, sobre mesa),
    antes que fotos de catálogo o renders. La miniatura del listado
