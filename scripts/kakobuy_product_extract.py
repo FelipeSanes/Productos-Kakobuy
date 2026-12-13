@@ -74,7 +74,7 @@ def extract(url: str) -> dict:
         url = url.replace("://item2.kakobuy.com/", "://kakobuy.com/")
         page.goto(url, wait_until="networkidle", timeout=30000)
         try:
-            page.wait_for_selector(TITLE_SELECTOR, timeout=12000)
+            page.wait_for_selector(TITLE_SELECTOR, timeout=25000)
         except Exception:
             if page.locator("text=This product may not exist").count() > 0:
                 browser.close()
